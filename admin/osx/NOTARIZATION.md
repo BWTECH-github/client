@@ -123,8 +123,9 @@ the same team.
 Without the secrets the job builds an unsigned dmg without the File Provider
 extension as before (it would not run without a team signature). With them the
 script keeps the dmg layout: it converts the image to read-write, builds and embeds
-`FileProviderExt.appex`, signs with `sign-app.sh`, renames the volume to
-"owncloud.online", converts it back, signs the dmg, submits it to `notarytool` and
-staples the ticket. `publish-release.yml` calls `macos-sign-release.yml` for the
+`FileProviderExt.appex`, signs with `sign-app.sh`, renames the volume to the
+product name of the app ("owncloud.online", for a branded build the name of the
+brand), converts it back, signs the dmg, submits it to `notarytool` and staples the
+ticket. `publish-release.yml` calls `macos-sign-release.yml` for the
 published release as well; a dmg that is already signed by the team, notarized,
 stapled and contains the extension is left unchanged there.

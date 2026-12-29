@@ -75,6 +75,19 @@ already_done() {
   [[ "$ok" == 1 ]]
 }
 
+# Produktname der App: CFBundleLongVersionString ist "<Produktname> <Version>"
+# (src/gui/MacOSXBundleInfo.plist). Fehlt er, der Dateiname der App.
+product_name() {
+  local plist="$1/Contents/Info.plist" long version
+  long="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleLongVersionString' "$plist" 2>/dev/null || true)"
+  version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist" 2>/dev/null || true)"
+  if [[ -n "$version" && "$long" == ?*" $version" ]]; then
+    printf '%s\n' "${long%" $version"}"
+  else
+    basename "$1" .app
+  fi
+}
+
 shopt -s nullglob
 found=0
 for DMG in "$DIR"/*.dmg; do
@@ -115,8 +128,8 @@ for DMG in "$DIR"/*.dmg; do
     SIGN_TIMESTAMP="$NOTARIZE" "$HERE/sign-app.sh" "$APP"
   spctl -a -vvv --type exec "$APP" || true
 
-  # sichtbarer Name des Laufwerks statt des craft-Paketnamens
-  diskutil rename "$MNT" "owncloud.online" >/dev/null 2>&1 || echo "WARNUNG: Laufwerk nicht umbenannt"
+  # sichtbarer Name des Laufwerks: Produktname (bei Marken deren Name) statt des craft-Paketnamens
+  diskutil rename "$MNT" "$(product_name "$APP")" >/dev/null 2>&1 || echo "WARNUNG: Laufwerk nicht umbenannt"
 
   hdiutil detach "$MNT" -quiet
   OUT="$WORK/$(basename "$DMG")"
