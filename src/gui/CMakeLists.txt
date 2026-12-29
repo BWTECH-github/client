@@ -193,7 +193,7 @@ if(NOT APPLE)
                 VERBATIM
             )
         else()
-            message(FATAL_ERROR "Kein Windows-Symbol für ${APPLICATION_NAME}: icotool oder die App-Symbole der Marke fehlen")
+            message(FATAL_ERROR "No Windows icon for ${APPLICATION_NAME}: icotool or the app icon PNGs of the branding are missing")
         endif()
         target_sources(owncloud PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/owncloud.exe.manifest)
     else()
