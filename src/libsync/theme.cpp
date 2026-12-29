@@ -18,6 +18,7 @@
 #include "common/version.h"
 #include "common/vfs.h"
 #include "config.h"
+#include "resources/iconresources.h"
 
 #include <QGuiApplication>
 #include <QSslSocket>
@@ -68,11 +69,9 @@ QString Theme::configFileName() const
 
 QString Theme::applicationIconName() const
 {
-    // attention! if APPLICATION_ICON_NAME is not defined, it is auto-set to APPLICATION_SHORTNAME in CMakeLists.txt:131
-    // I STRONGLY prefer to move that "fallback" here, to avoid confusion, as *how many cmake files do we have to navigate to
-    // find these values*?
-    // it's not ok, imo. I quasi understand the "need" for these vars but they are nothing but trouble.
-    return QStringLiteral(APPLICATION_SHORTNAME) + "-icon";
+    // Die Branding-Dateien heißen nach APPLICATION_ICON_NAME (<name>-icon.svg); setzt eine Marke die Variable nicht,
+    // übernimmt CMakeLists.txt APPLICATION_SHORTNAME.
+    return QStringLiteral(APPLICATION_ICON_NAME "-icon");
 }
 
 QString Theme::aboutIconName() const
@@ -177,15 +176,17 @@ QString Theme::aboutVersions(Theme::VersionFormat format) const
 QString Theme::about() const
 {
     const QString vendor = QStringLiteral(APPLICATION_VENDOR_DISPLAY);
-    return tr("<p>Version %1. For more information visit <a href=\"%2\">https://%3</a></p>"
+    QString text = tr("<p>Version %1. For more information visit <a href=\"%2\">https://%3</a></p>"
               "<p><small>By Klaas Freitag, Daniel Molkentin, Olivier Goffart, Markus Götz, "
               " Jan-Christoph Borchardt, Thomas Müller,<br>"
               "Dominik Schmidt, Michael Stingl, Hannah von Reth, Fabian Müller and others.</small></p>"
               "<p>owncloud.online Desktop Client is distributed by %4 and licensed under the GNU General Public License (GPL) Version 2.0.</p>"
-              "<p><small>%5</small></p>")
-        .arg(Utility::escape(Version::displayString()), Utility::escape(QStringLiteral("https://" APPLICATION_DOMAIN)),
-            Utility::escape(QStringLiteral(APPLICATION_DOMAIN)), Utility::escape(vendor),
-            aboutVersions(Theme::VersionFormat::RichText));
+              "<p><small>%5</small></p>");
+    // Der Produktname steht fest im übersetzten Text; eine Marke zeigt hier ihren eigenen.
+    text.replace(QLatin1String("owncloud.online"), QLatin1String("%6"));
+    return text.arg(Utility::escape(Version::displayString()), Utility::escape(QStringLiteral("https://" APPLICATION_DOMAIN)),
+        Utility::escape(QStringLiteral(APPLICATION_DOMAIN)), Utility::escape(vendor), aboutVersions(Theme::VersionFormat::RichText),
+        Utility::escape(appNameGUI()));
 }
 
 QColor Theme::wizardHeaderTitleColor() const
@@ -218,14 +219,23 @@ QColor Theme::selectionColor() const
     return QColor();
 }
 
+namespace {
+    // Name des Logos, wenn die Marke es als Datei mitliefert, sonst leer
+    QString brandedLogoName(const QString &name)
+    {
+        return IconResources::findIconPath(QStringLiteral("universal"), name).isEmpty() ? QString() : name;
+    }
+}
+
 QString Theme::wizardHeaderLogoName() const
 {
-    return applicationIconName();
+    const QString logo = brandedLogoName(QStringLiteral("wizard_logo"));
+    return logo.isEmpty() ? applicationIconName() : logo;
 }
 
 QString Theme::wizardFooterLogoName() const
 {
-    return {};
+    return brandedLogoName(QStringLiteral("wizard_footer_logo"));
 }
 
 bool Theme::forceSystemNetworkProxy() const

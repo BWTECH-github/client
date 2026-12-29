@@ -61,6 +61,43 @@ private Q_SLOTS:
         const NoHelpTheme theme;
         QVERIFY(theme.conflictHelpUrl().isEmpty());
     }
+
+    // Marken-Clients zeigten statt ihres Logos einen Papierkorb (Platzhalter): Die Theme-Klasse der Marke nennt das
+    // Programmsymbol ohne "-icon", und die Vorgaben der Basisklasse kannten die Logos der Marke nicht
+    void testBrandThemeFindsItsLogos()
+    {
+        class BrandTheme : public Theme
+        {
+        public:
+            QString applicationIconName() const override { return QStringLiteral("owncloud-online"); }
+        };
+        class PlainTheme : public Theme
+        {
+        };
+        const QString universal = QStringLiteral("universal");
+        const BrandTheme theme;
+        QVERIFY(IconResources::findIconPath(universal, theme.applicationIconName()).endsWith(QStringLiteral("/owncloud-online-icon.svg")));
+        QVERIFY(IconResources::findIconPath(universal, theme.aboutIconName()).endsWith(QStringLiteral("/owncloud-online-icon.svg")));
+        QVERIFY(IconResources::findIconPath(universal, PlainTheme().applicationIconName()).endsWith(QStringLiteral("/owncloud-online-icon.svg")));
+        QCOMPARE(theme.wizardHeaderLogoName(), QStringLiteral("wizard_logo"));
+        QCOMPARE(theme.wizardFooterLogoName(), QStringLiteral("wizard_footer_logo"));
+        QVERIFY(Theme::instance()->wizardFooterLogoName().isEmpty());
+        QVERIFY(IconResources::findIconPath(universal, QStringLiteral("gibt-es-nicht")).isEmpty());
+    }
+
+    // der Info-Text nennt die Marke, nicht owncloud.online
+    void testAboutNamesTheBrand()
+    {
+        class BrandTheme : public Theme
+        {
+        public:
+            QString appNameGUI() const override { return QStringLiteral("Beispiel & Co"); }
+        };
+        QVERIFY(BrandTheme().about().contains(QStringLiteral("Beispiel &amp; Co Desktop Client")));
+        QVERIFY(!BrandTheme().about().contains(QStringLiteral("owncloud.online Desktop Client")));
+        QVERIFY(Theme::instance()->about().contains(QStringLiteral("owncloud.online Desktop Client")));
+        QVERIFY(!Theme::instance()->about().contains(QLatin1Char('%')));
+    }
 };
 
 QTEST_GUILESS_MAIN(TestTheme)

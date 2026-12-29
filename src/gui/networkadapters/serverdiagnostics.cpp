@@ -14,6 +14,8 @@
 
 #include "serverdiagnostics.h"
 
+#include "libsync/theme.h"
+
 #include <QJsonDocument>
 #include <QJsonObject>
 
@@ -119,7 +121,9 @@ QString ServerDiagnostics::message(Issue issue, const QUrl &url)
     case Issue::Maintenance:
         return tr("The server at %1 is in maintenance mode or temporarily unavailable. Please try again later.").arg(address);
     case Issue::NotOwncloudServer:
-        return tr("No owncloud.online server was found at %1. Please check the address.").arg(address);
+        return tr("No owncloud.online server was found at %1. Please check the address.")
+            .replace(QLatin1String("owncloud.online"), Theme::instance()->appNameGUI())
+            .arg(address);
     case Issue::OAuth2AppMissing:
         // ein Absatz für Nutzer und Administrator, ohne Wiederholung: Er muss im Assistenten fester Größe vollständig lesbar
         // bleiben, auch in der längsten Übersetzung. Die App-Verwaltung heißt auf owncloud.online-Servern „Market“ (deutsch

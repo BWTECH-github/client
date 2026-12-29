@@ -163,6 +163,15 @@ QString IconResources::findIconPath(const QString &iconTheme, const QString &nam
     if (!searchRes.isEmpty())
         return themePath % name; // we do not want to add an extension in this case as there literally isn't one
 
+    // Theme-Klassen einer Marke (auch die vom Branding-Portal erzeugte) nennen das Programmsymbol teils noch ohne "-icon",
+    // wie es bis Client 7 galt; die Datei heißt <name>-icon.svg
+    const QString iconSuffix = QStringLiteral("-icon");
+    if (iconTheme == _universalTheme && !name.endsWith(iconSuffix)) {
+        const QString suffixedPath = findIconPath(iconTheme, name + iconSuffix, branded);
+        if (!suffixedPath.isEmpty())
+            return suffixedPath;
+    }
+
     // we haven't found it in the expected branding location so try one more time in case the icon itself is missing. Hopefully we can find it
     // in the fallback theme.
     if (branded)

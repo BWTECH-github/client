@@ -113,7 +113,7 @@ public:
     /**
      * @brief applicationIconName
      *
-     * @default value of cmake variable APPLICATION_SHORTNAME + "-icon".
+     * @default value of cmake variable APPLICATION_ICON_NAME + "-icon".
      *
      * @return the application icon name.
      */
@@ -133,7 +133,7 @@ public:
      *
      * This is the primary logo which appears in some wizard pages.
      *
-     * @default is applicationIconName().
+     * @default "wizard_logo" if the branding provides this file, otherwise applicationIconName().
      *
      * @return the name of the primary icon/logo that should be used in the wizard.
      */
@@ -144,7 +144,7 @@ public:
      *
      * This is the optional logo that appears below all other content in some wizard pages
      *
-     * @default empty QString.
+     * @default "wizard_footer_logo" if the branding provides this file, otherwise an empty QString (no logo).
      *
      * @return the name of the optional footer logo to be used in the wizard.
      */

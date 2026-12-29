@@ -21,6 +21,7 @@
 #include "libsync/creds/abstractcredentials.h"
 #include "libsync/networkjobs.h"
 #include "libsync/networkjobs/checkserverjobfactory.h"
+#include "libsync/theme.h"
 
 #include <QJsonObject>
 #include <QLoggingCategory>
@@ -72,7 +73,7 @@ void ConnectionValidator::checkServer(ConnectionValidator::ValidationMode mode)
 {
     _mode = mode;
     if (!_account) {
-        _errors << tr("No owncloud.online account configured");
+        _errors << tr("No owncloud.online account configured").replace(QLatin1String("owncloud.online"), Theme::instance()->appNameGUI());
         reportResult(NotConfigured);
         return;
     }
