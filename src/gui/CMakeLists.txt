@@ -168,19 +168,32 @@ target_sources(owncloud PRIVATE ${appIcons})
 
 if(NOT APPLE)
     if(WIN32)
-        configure_file(
-            ${CMAKE_SOURCE_DIR}/src/resources/theme/universal/owncloud-online.ico
-            ${CMAKE_CURRENT_BINARY_DIR}/owncloud.ico
-            COPYONLY
-        )
-        if(NOT appIcons)
-            set(OWNCLOUD_ONLINE_WINDOWS_ICON "${CMAKE_SOURCE_DIR}/src/resources/theme/universal/owncloud-online.ico")
+        # owncloud.ico ist das Symbol des Installers und des Eintrags in der Explorer-Seitenleiste
+        if("${OEM_THEME_DIR}" STREQUAL "${PROJECT_SOURCE_DIR}/src/resources/")
             configure_file(
-                ${CMAKE_CURRENT_SOURCE_DIR}/windows_application_icon.rc.in
-                ${CMAKE_CURRENT_BINARY_DIR}/windows_application_icon.rc
-                @ONLY
+                ${CMAKE_SOURCE_DIR}/src/resources/theme/universal/owncloud-online.ico
+                ${CMAKE_CURRENT_BINARY_DIR}/owncloud.ico
+                COPYONLY
             )
-            target_sources(owncloud PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/windows_application_icon.rc)
+            if(NOT appIcons)
+                set(OWNCLOUD_ONLINE_WINDOWS_ICON "${CMAKE_SOURCE_DIR}/src/resources/theme/universal/owncloud-online.ico")
+                configure_file(
+                    ${CMAKE_CURRENT_SOURCE_DIR}/windows_application_icon.rc.in
+                    ${CMAKE_CURRENT_BINARY_DIR}/windows_application_icon.rc
+                    @ONLY
+                )
+                target_sources(owncloud PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/windows_application_icon.rc)
+            endif()
+        elseif(appIcons)
+            # Marken: das .ico, das ecm_add_app_icon aus ihren App-Symbolen erzeugt
+            add_custom_command(TARGET owncloud POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    "${CMAKE_CURRENT_BINARY_DIR}/${APPLICATION_ICON_NAME}.ico"
+                    "${CMAKE_CURRENT_BINARY_DIR}/owncloud.ico"
+                VERBATIM
+            )
+        else()
+            message(FATAL_ERROR "Kein Windows-Symbol für ${APPLICATION_NAME}: icotool oder die App-Symbole der Marke fehlen")
         endif()
         target_sources(owncloud PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/owncloud.exe.manifest)
     else()
