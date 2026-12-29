@@ -11,7 +11,7 @@ revision = 945d9fa
 
 [craft/craft-blueprints-owncloud]
 version = bwtech
-revision = 1c06877dd5f4b72441e356967040ae73be72cd10
+revision = 66b1ee8f47ce1ba6dbe05b9a6068c93f3ac23c7c
 
 [craft/craft-core]
 version = master
