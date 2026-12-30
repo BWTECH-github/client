@@ -33,6 +33,17 @@ endif()
 
 message(STATUS "Branding: ${APPLICATION_NAME}")
 
+# Diese Werte landen unverändert in C++, Windows-Ressourcen, Xcode-Einstellungen und im Installer.
+# Zeichen, die dort als Code gelesen werden, brechen den Bau deshalb hier ab.
+foreach(_branding_value
+        APPLICATION_NAME APPLICATION_SHORTNAME APPLICATION_EXECUTABLE APPLICATION_ICON_NAME
+        APPLICATION_VENDOR APPLICATION_VENDOR_DISPLAY APPLICATION_DOMAIN APPLICATION_REV_DOMAIN
+        APPLICATION_UPDATE_URL APPLICATION_VIRTUALFILE_SUFFIX CRASHREPORTER_SUBMIT_URL)
+    if("${${_branding_value}}" MATCHES "[\"\\$`\r\n]")
+        message(FATAL_ERROR "Branding: ${_branding_value} must not contain quotes, backslashes, dollar signs, backticks or line breaks: ${${_branding_value}}")
+    endif()
+endforeach()
+
 set(APPLICATION_REV_DOMAIN_INSTALLER ${APPLICATION_REV_DOMAIN})
 
 # need this logic to not mess with re/uninstallations via macosx.pkgproj
@@ -50,6 +61,9 @@ string(REPLACE ">" "&gt;" APPLICATION_NAME_XML_ESCAPED "${APPLICATION_NAME_XML_E
 if (NOT DEFINED APPLICATION_VENDOR_DISPLAY)
     set(APPLICATION_VENDOR_DISPLAY "${APPLICATION_VENDOR}")
 endif()
+string(REPLACE "&" "&amp;" APPLICATION_VENDOR_DISPLAY_XML_ESCAPED "${APPLICATION_VENDOR_DISPLAY}")
+string(REPLACE "<" "&lt;" APPLICATION_VENDOR_DISPLAY_XML_ESCAPED "${APPLICATION_VENDOR_DISPLAY_XML_ESCAPED}")
+string(REPLACE ">" "&gt;" APPLICATION_VENDOR_DISPLAY_XML_ESCAPED "${APPLICATION_VENDOR_DISPLAY_XML_ESCAPED}")
 
 if (NOT DEFINED LINUX_PACKAGE_SHORTNAME)
     set(LINUX_PACKAGE_SHORTNAME "${APPLICATION_SHORTNAME}")
